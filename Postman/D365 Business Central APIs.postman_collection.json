@@ -1,0 +1,218 @@
+{
+  "info": {
+    "_postman_id": "b5516de6-343a-4ab8-94b9-8c0c8268a897",
+    "name": "D365 Business Central APIs",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "4687590"
+  },
+  "item": [
+    {
+      "name": "Get access token using OAuth 2.0 (v2)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.variables.get(\"variable_key\");\r",
+              "pm.collectionVariables.set(\"variable_key\", \"variable_value\");"
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "exec": [
+              ""
+            ],
+            "type": "text/javascript",
+            "packages": {},
+            "requests": {}
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "grant_type",
+              "value": "{{client_credentials}}",
+              "type": "text",
+              "uuid": "df727bbb-61f4-4020-be3f-9a3c54bea4dc"
+            },
+            {
+              "key": "scope",
+              "value": "{{scope}}",
+              "type": "text",
+              "uuid": "94a989f3-4159-48a7-8fbe-fa66796a46b4"
+            },
+            {
+              "key": "client_id",
+              "value": "{{client_id}}",
+              "type": "text",
+              "uuid": "1e18b635-5dc1-4315-b56d-dbca9b6ed8c1"
+            },
+            {
+              "key": "client_secret",
+              "value": "{{client_secret}}",
+              "type": "text",
+              "uuid": "d5b9a06e-bb12-4684-8cac-a43c915acddb"
+            }
+          ]
+        },
+        "url": {
+          "raw": "https://login.microsoftonline.com/{{tenantId}}/oauth2/v2.0/token",
+          "protocol": "https",
+          "host": [
+            "login",
+            "microsoftonline",
+            "com"
+          ],
+          "path": [
+            "{{tenantId}}",
+            "oauth2",
+            "v2.0",
+            "token"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Companies",
+      "request": {
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{token}}",
+              "type": "string"
+            }
+          ]
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseurl}}/v2.0/{{tenantId}}/{{environment}}/api/v2.0/companies",
+          "host": [
+            "{{baseurl}}"
+          ],
+          "path": [
+            "v2.0",
+            "{{tenantId}}",
+            "{{environment}}",
+            "api",
+            "v2.0",
+            "companies"
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          "const now = Math.floor(Date.now() / 1000);\r",
+          "const expiresAt = pm.collectionVariables.get(\"token_expires_at\");\r",
+          "\r",
+          "if (!expiresAt || now >= parseInt(expiresAt)) {\r",
+          "    // Token expired or missing, fetch new one\r",
+          "    pm.sendRequest({\r",
+          "        url: `https://login.microsoftonline.com/${pm.collectionVariables.get(\"tenantId\")}/oauth2/v2.0/token`,\r",
+          "        method: 'POST',\r",
+          "        header: {\r",
+          "            'Content-Type': 'application/x-www-form-urlencoded'\r",
+          "        },\r",
+          "        body: {\r",
+          "            mode: 'urlencoded',\r",
+          "            urlencoded: [\r",
+          "                { key: 'grant_type', value: 'client_credentials' },\r",
+          "                { key: 'client_id', value: pm.collectionVariables.get(\"client_id\") },\r",
+          "                { key: 'client_secret', value: pm.collectionVariables.get(\"client_secret\") },\r",
+          "                { key: 'scope', value: 'https://api.businesscentral.dynamics.com/.default' }\r",
+          "            ]\r",
+          "        }\r",
+          "    }, function (err, res) {\r",
+          "        if (!err) {\r",
+          "            const json = res.json();\r",
+          "            pm.collectionVariables.set(\"token\", json.access_token);\r",
+          "            pm.collectionVariables.set(\"token_expires_at\", now + json.expires_in);\r",
+          "        } else {\r",
+          "            console.log(\"Token request failed\", err);\r",
+          "        }\r",
+          "    });\r",
+          "}\r",
+          ""
+        ]
+      }
+    },
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "packages": {},
+        "requests": {},
+        "exec": [
+          ""
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "client_credentials",
+      "value": ""
+    },
+    {
+      "key": "baseurl",
+      "value": ""
+    },
+    {
+      "key": "tenantId",
+      "value": ""
+    },
+    {
+      "key": "environment",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "client_id",
+      "value": ""
+    },
+    {
+      "key": "client_secret",
+      "value": ""
+    },
+    {
+      "key": "scope",
+      "value": ""
+    },
+    {
+      "key": "token_expires_at",
+      "value": ""
+    },
+    {
+      "key": "variable_key",
+      "value": ""
+    }
+  ]
+}
